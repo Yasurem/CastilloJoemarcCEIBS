@@ -1,0 +1,82 @@
+@model InventoryMvcApp.Models.Equipment
+@{ ViewData["Title"] = "Equipment Details"; }
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">@Model.ItemName <small class="font-monospace opacity-75">(@Model.AssetTag)</small></h4>
+        @if (Model.IsOperational)
+        {
+            <span class="badge bg-light text-success">Operational</span>
+        }
+        else
+        {
+            <span class="badge bg-danger border border-light">Under Repair</span>
+        }
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4"><strong>ID:</strong> @Model.Id</div>
+            <div class="col-md-4"><strong>Asset Tag:</strong> <span class="font-monospace">@Model.AssetTag</span></div>
+            <div class="col-md-4"><strong>Brand:</strong> @Model.Brand</div>
+            <div class="col-md-4"><strong>Category:</strong> <span class="badge bg-secondary">@Model.Category?.Name</span></div>
+            <div class="col-md-4"><strong>Unit Cost:</strong> &#8369;@Model.UnitCost.ToString("N2")</div>
+            <div class="col-md-4"><strong>Date Acquired:</strong> @Model.DateAcquired.ToString("yyyy-MM-dd")</div>
+            <div class="col-md-4"><strong>Total Quantity:</strong> @Model.TotalQuantity</div>
+            <div class="col-md-4">
+                <strong>Available Stock:</strong>
+                <span class="badge @(Model.AvailableStock > 0 ? "bg-success" : "bg-warning text-dark")">@Model.AvailableStock</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5 class="mb-3">Borrow History (@Model.BorrowRecords.Count)</h5>
+
+@if (!Model.BorrowRecords.Any())
+{
+    <div class="alert alert-info">No borrow records have been logged for this equipment yet.</div>
+}
+else
+{
+    <div class="card shadow-sm mb-3">
+        <div class="card-body p-0">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Record ID</th>
+                        <th>Borrower</th>
+                        <th>ID Number</th>
+                        <th>Quantity</th>
+                        <th>Borrow Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model.BorrowRecords.OrderByDescending(x => x.BorrowDate))
+                    {
+                        <tr>
+                            <td>@b.Id</td>
+                            <td class="fw-semibold">@b.Borrower?.FullName</td>
+                            <td>@b.Borrower?.IdNumber</td>
+                            <td>@b.Quantity</td>
+                            <td>@b.BorrowDate.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                @if (b.IsReturned)
+                                {
+                                    <span class="badge bg-success">Returned</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Borrowed</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit Equipment</a>
+<a asp-action="Index" class="btn btn-secondary">Back to Equipments</a>
